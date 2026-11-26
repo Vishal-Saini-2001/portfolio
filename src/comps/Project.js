@@ -1,40 +1,72 @@
-import React from 'react'
-import '../css/Project.css'
-import p1 from '../assets/p1.png'
-import p2 from '../assets/p2.png'
-import p3 from '../assets/p3.png'
-import p4 from '../assets/p4.png'
-import p5 from '../assets/p5.png'
+import React, { useMemo, useState } from 'react';
+import '../css/Project.css';
+import { PROJECT_CATEGORIES, PROJECTS } from '../data/projectsData';
+import ProjectFilters from './ProjectFilters';
+import ProjectCard from './ProjectCard';
+import ProjectModal from './ProjectModal';
 
 const Project = () => {
-    return (
-        <section id="projects">
-            <h1 className='sec3-h1'>My <span>Projects</span></h1>
-            <div className='projects-grid'>
-                <div className='project' data-aos="zoom-in" onClick={() => window.open("https://shareincentivecalculator.com")}>
-                    <img src={p4} alt="Share Incentive Plan Calculator" />
-                    <h3><span>Share Incentive</span> Plan Calculator </h3>
-                </div>
-                <div className='project' data-aos="zoom-in" onClick={() => window.open("https://github.com/Vishal-Saini-2001/ResumeBuilder-frontend")}>
-                    <img src={p1} alt="Resume Builder" />
-                    <h3><span>Resume</span> Builder</h3>
-                </div>
-                <div className='project' data-aos="zoom-in" onClick={() => window.open("https://github.com/Vishal-Saini-2001/PracticeProjects-ShoeStoreWebsite")}>
-                    <img src={p2} alt="Shoe Store Website" />
-                    <h3><span>Shoe</span> Store</h3>
-                </div>
-                <div className='project' data-aos="zoom-in" onClick={() => window.open("https://github.com/Vishal-Saini-2001/BatchSystem-Vishal")}>
-                    <img src={p5} alt="Batch System Project" />
-                    <h3><span>Batch</span> System</h3>
-                </div>
-                <div className='project' data-aos="zoom-in">
-                    <img src={p3} alt="Food Ordering Website" />
-                    <h3><span>Food</span> Ordering Website</h3>
-                </div>
-            </div>
-        </section>
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [selectedProject, setSelectedProject] = useState(null);
 
-    )
-}
+  const categoryCounts = useMemo(() => {
+    const counts = { all: PROJECTS.length };
+    PROJECTS.forEach((project) => {
+      counts[project.category] = (counts[project.category] || 0) + 1;
+    });
+    return counts;
+  }, []);
 
-export default Project
+  const filteredProjects = useMemo(() => {
+    if (activeCategory === 'all') {
+      return PROJECTS;
+    }
+    return PROJECTS.filter((project) => project.category === activeCategory);
+  }, [activeCategory]);
+
+  return (
+    <section id="projects" aria-labelledby="projects-heading">
+      <div className="projects-container">
+        <header className="projects-header">
+          <h1 id="projects-heading" className="sec3-h1 projects-title">
+            My <span>Projects</span>
+          </h1>
+          <p className="projects-subtitle">
+            Live web products, full-stack engineering applications, and client
+            websites built with a focus on clean frontend architecture and
+            practical user experience.
+          </p>
+        </header>
+
+        <ProjectFilters
+          categories={PROJECT_CATEGORIES}
+          activeCategory={activeCategory}
+          onSelectCategory={setActiveCategory}
+          counts={categoryCounts}
+        />
+
+        <div
+          id="projects-grid-panel"
+          role="tabpanel"
+          aria-labelledby={`tab-${activeCategory}`}
+          className="projects-grid"
+        >
+          {filteredProjects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              onOpenDetails={setSelectedProject}
+            />
+          ))}
+        </div>
+      </div>
+
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+      />
+    </section>
+  );
+};
+
+export default Project;
